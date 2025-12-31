@@ -1,0 +1,9 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "ram",
+      "password": "pbkdf2$100000$b30edd0c112e7f523b5b853ba38d3060$3bc31e557aefa36070b09b3bb00c41be39471699b2b42e2bac995700ce0edea38d0615975eb77202218bdabd5a2e40028f9b1eb4e43e0a7048b76fcc0d5c4ed7"
+    }
+  ]
+}

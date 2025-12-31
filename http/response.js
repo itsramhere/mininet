@@ -14,7 +14,7 @@ function buildHttpResponse({ statusCode, headers = {}, body = "" }){
 
 
     let headerLines = "";
-    for(header in headers){
+    for(const header in headers){
         headerLines+= `${header}: ${headers[header]}\r\n`;
     }
 

@@ -1,33 +1,48 @@
-const net = require('net');
-const parseHTTPRequest = require('./http/parser.js');
-const buildHTTPRequest = require('./http/response.js');
-const router = require('./http/router.js');
+const net = require("net");
 
-const server = net.createServer((socket)=>{
+const parseHTTPRequest = require("./http/parser");
+const buildHttpResponse = require("./http/response");
+const router = require("./http/router");
+const { requireAuth } = require("./auth/middleware");
 
-    
-    console.log('TCP Server is running');
-    let temp = "";
-    socket.on('data', (chunk) =>{
-        console.log(`Data received: ${chunk}`);
-        temp+= chunk.toString();
-        if (!temp.includes("\r\n\r\n")) return;
-        const request = parseHTTPRequest(temp);
-        const routeResponse = router(request);
-        const response = buildHTTPRequest(routeResponse);
+
+const protectedRoutes = ["/you"];
+
+const server = net.createServer((socket) => {
+  let buffer = "";
+
+  socket.on("data", (chunk) => {
+    buffer += chunk.toString();
+
+    if (!buffer.includes("\r\n\r\n")) return;
+
+    const request = parseHTTPRequest(buffer);
+    request.path = request.path.replace(/\/+$/, "") || "/";
+
+
+    if (protectedRoutes.includes(request.path)) {
+      const authResult = requireAuth(request);
+
+      if (!authResult.ok) {
+        const response = buildHttpResponse(authResult.response);
+        socket.write(response);
+        socket.end();
+        return;
+      }
+    }
+
+    const routeResponse = router(request);
+    const response = buildHttpResponse(routeResponse);
 
     socket.write(response);
     socket.end();
+  });
 
-    });
-    
+  socket.on("error", (err) => {
+    console.error("Socket error:", err.message);
+  });
+});
 
-    socket.on('end', () => {
-        console.log('Client disconnected');
-    });
-
-})
-
-server.listen(3000, ()=>{
-    console.log("Server listening on port 3000");
-})
+server.listen(3000, () => {
+  console.log("MiniNet TCP server listening on port 3000");
+});
